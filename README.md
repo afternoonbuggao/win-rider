@@ -7,3 +7,4 @@
 - Tree foliage: Babylon.js Assets (CC BY 4.0, modified)
 - Base body: X Bot, Mixamo, reworked
 - three.js r147 (MIT)
+- Opening picture: original 3D scene made for this game, inspired by the Chao Phraya riverside

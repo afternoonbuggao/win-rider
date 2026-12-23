@@ -3,7 +3,7 @@
 <title>Win Rider Bangkok</title>
 <meta name="claude:search" content="A realistic 3D motorbike taxi simulator set in Bangkok. You ride a scooter in an orange win vest, pick up passengers, follow the route line past shophouses, a golden temple and the Skytrain, weave through taxis and tuk-tuks and earn fares before the shift ends. Photographic sky and road textures, afternoon to neon night, rain, bike upgrades and dark instrument-style controls. Thai and English. Also known as a passenger transport or taxi driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--g:#d9bd86;--iv:#f4f0e7;--bk:#0e0f12;--mu:#b3afa6;--rd:#ff5a4d}
 *{box-sizing:border-box;min-width:0}
@@ -17,12 +17,29 @@ button:focus-visible{outline:2px solid var(--g);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="gl"></canvas><div id="vig"></div>
+<style>
+/* opening picture: the river at dusk, shared by the loading screen and the menu */
+#art{position:fixed;inset:0;overflow:hidden;background:#1d1424;transition:opacity 1s;z-index:1}#art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;animation:drift 26s ease-in-out infinite alternate;transform-origin:50% 38%}
+@keyframes drift{from{transform:scale(1.01)}to{transform:scale(1.1)}}
+#art.off{opacity:0;pointer-events:none}
+#art::after{content:"";position:absolute;inset:0;background:linear-gradient(#150d20cc,#150d2000 27%,#0c0a1000 56%,#0c0a10d9 82%,#0c0a10f7)}
+.logo{margin:0;text-align:center;font:400 clamp(50px,15.5vw,92px)/.98 Chonburi,Prompt,serif;color:#f6dfa9;text-shadow:0 2px 0 #7a4a17,0 10px 34px #0009}
+.logo span{display:block;font:400 clamp(16px,4.7vw,24px)/1.5 Chonburi,Prompt,serif;color:#fff6e2;text-shadow:0 2px 12px #000a}
+.logo svg{display:block;width:min(270px,70%);height:20px;margin:7px auto 3px;color:#e9bf6c}
+@media(orientation:landscape) and (max-height:900px){#art::after{background:linear-gradient(90deg,#0f0a16f2,#0f0a16b8 34%,#0f0a1600 62%)}.logo{text-align:left;font-size:clamp(40px,7.2vw,92px)}.logo span{font-size:clamp(15px,2vw,25px)}.logo svg{margin-left:0}}
+</style>
+<div id="art"><picture><source media="(orientation:landscape)" srcset="hero_l.jpg"><img src="hero_p.jpg" alt="พระปรางค์ริมแม่น้ำเจ้าพระยายามเย็น วินมอเตอร์ไซค์และตุ๊กตุ๊กจอดริมน้ำ" fetchpriority="high"></picture></div>
 
 <style>
-#load{position:fixed;inset:0;background:var(--bk);display:grid;place-content:center;gap:18px;text-align:center;z-index:9;transition:opacity .6s;padding:20px}
-#load b{font-weight:300;font-size:34px;line-height:1.1}#load i{display:block;width:220px;height:2px;background:#ffffff22;margin:auto}#load i s{display:block;height:100%;width:0;background:var(--g)}
+#load{position:fixed;inset:0;z-index:9;transition:opacity .8s;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(6vh,30px) 22px max(30px,env(safe-area-inset-bottom))}
+#ld{width:100%;max-width:480px;text-align:center}
+#kt{margin:0 0 16px;font:400 17px/1.75 Chonburi,Prompt,serif}#kt i{font-style:normal;display:inline-block;color:#ffffff4d;transition:color .7s,text-shadow .7s}#kt i.on{color:#f6dfa9;text-shadow:0 0 16px #e79a3f99}#kt i:first-child{font-size:27px;line-height:1.45}
+#load u{display:block;height:3px;border-radius:3px;background:#ffffff2e;text-decoration:none;overflow:hidden}#lb{display:block;height:100%;width:0;background:linear-gradient(90deg,#b9782c,#f6dfa9);transition:width .4s}
+#lm{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-top:9px;color:#eadfca}
+@media(orientation:landscape) and (max-height:900px){#load{align-items:flex-start;padding-left:max(5vw,24px)}#ld{text-align:left;max-width:43vw}#kt{font-size:clamp(13px,1.5vw,18px);line-height:1.6;margin-bottom:10px}#kt i:first-child{font-size:1.5em}}
 </style>
-<div id="load"><b>Win Rider Bangkok</b><i><s id="lb"></s></i><span id="lm">กำลังโหลดเมือง</span></div>
+<div id="load"><h1 class="logo">Win Rider<svg viewBox="0 0 270 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 10h108M162 10h108M135 1l9 9-9 9-9-9zM135 6l4 4-4 4-4-4zM112 10q6-7 12 0-6 7-12 0zM146 10q6-7 12 0-6 7-12 0z"/></svg><span>วินมอเตอร์ไซค์ กรุงเทพมหานคร</span></h1><div id="ld"><p id="kt" lang="th"></p><u><s id="lb"></s></u><div id="lm"><span id="lt0">กำลังเข้าสู่พระนคร</span><span id="lp">0%</span></div></div></div>
+<script>document.getElementById('kt').innerHTML='กรุงเทพมหานคร อมรรัตนโกสินทร์ มหินทรายุธยา มหาดิลกภพ นพรัตนราชธานีบูรีรมย์ อุดมราชนิเวศน์มหาสถาน อมรพิมานอวตารสถิต สักกะทัตติยวิษณุกรรมประสิทธิ์'.split(' ').map((w,i)=>'<i>'+w+'</i>'+(i?' ':'<br>')).join('')</script>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -75,8 +92,13 @@ button:focus-visible{outline:2px solid var(--g);outline-offset:3px}
 
 <style>
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow-y:auto;touch-action:pan-y;background:linear-gradient(#0000 30%,#0c0d10b0 62%,#0c0d10f2)}
-#title{background:linear-gradient(#0c0d10a8,#0000 26%,#0000 42%,#0c0d10d0 68%,#0c0d10f5)}
-#title h1{position:absolute;top:max(6vh,28px);left:24px;right:24px;margin:0;font-weight:300;font-size:clamp(40px,11.5vw,76px);line-height:1.02;text-align:center}#title h1 span{display:block;font-size:.4em;line-height:1.6;color:var(--g);font-weight:400}
+#title{z-index:2;background:linear-gradient(#0c0a1080,#0c0a1000 26%,#0c0a1000 50%,#0c0a10c4 74%,#0c0a10d9);justify-content:space-between;gap:20px;padding-top:max(6vh,30px)}#title .logo{width:100%;padding:0 22px}
+#title .sheet,#title .logo{animation:rise .9s .1s backwards}@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@media(orientation:landscape) and (max-height:900px){#title{align-items:flex-start}#title .logo{padding-left:max(5vw,24px)}#title .sheet{max-width:none;width:47vw;padding-left:max(5vw,24px)}}
+@media(max-height:480px){#title{padding-top:14px;gap:4px}#title .sheet{gap:8px;padding-bottom:12px}#title .logo{font-size:38px}#title .go{min-height:46px}}
+/* arrival shot */
+#cine{position:fixed;inset:0;z-index:3;pointer-events:auto;background:linear-gradient(#0c0a1000 58%,#0c0a10d0 86%)}#cine::before,#cine::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#08070a;animation:bars .5s}#cine::before{top:0}#cine::after{bottom:0}@keyframes bars{from{height:0}}
+#cine p{position:absolute;left:0;right:0;bottom:calc(11vh + 26px);margin:0;padding:0 22px;text-align:center;font:400 34px/1.25 Chonburi,Prompt,serif;color:#f6dfa9;text-shadow:0 2px 14px #000c;animation:rise 1s .3s backwards}#cine small{display:block;font:400 16px/1.5 Prompt,sans-serif;color:#fff}
 .sheet{width:100%;max-width:520px;padding:18px 22px max(22px,env(safe-area-inset-bottom));display:grid;gap:13px}.sheet h2{margin:0;font-size:32px;line-height:1.15;font-weight:400}.sheet p{margin:0;color:#ddd8cd}
 .go{min-height:58px;border-radius:29px;font-weight:500;font-size:20px;color:#1a150b;background:linear-gradient(#f0dbab,#cfae70 55%,#b8955a);box-shadow:inset 0 1px 0 #fff9,0 8px 26px #0008}.go:active{filter:brightness(.9)}
 .row{display:flex;gap:11px;align-items:center;flex-wrap:wrap}.sw{width:44px;height:44px;border-radius:50%;border:3px solid #0c0d10;box-shadow:0 0 0 1px #ffffff40,inset 0 8px 10px #ffffff30}.sw.on{box-shadow:0 0 0 2px var(--g),inset 0 8px 10px #ffffff30}
@@ -85,11 +107,12 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px}dt{color:va
 #shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#shop button{border:1px solid #d9bd8666;border-radius:14px;padding:9px 13px;text-align:left;min-height:64px;line-height:1.3;background:#15161acc}#shop b{display:block;font-weight:500}#shop small{font-size:14px;color:var(--g)}#shop button:disabled{border-color:#ffffff1f;color:#aaa69d;cursor:default}#shop button:disabled small{color:#99958d}
 .cr{font-size:13px;color:#a8a49b!important}
 </style>
-<div class="scr" id="title" hidden><h1>Win Rider<span>วินมอเตอร์ไซค์ กรุงเทพ</span></h1><div class="sheet"><p id="t1"></p><div class="row" id="sws"></div><button class="go" id="start"></button><div class="row"><button class="lk" id="lang"></button><button class="lk gq"></button><button class="lk" id="reset"></button></div></div></div>
+<div class="scr" id="title" hidden><h1 class="logo">Win Rider<svg viewBox="0 0 270 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 10h108M162 10h108M135 1l9 9-9 9-9-9zM135 6l4 4-4 4-4-4zM112 10q6-7 12 0-6 7-12 0zM146 10q6-7 12 0-6 7-12 0z"/></svg><span>วินมอเตอร์ไซค์ กรุงเทพมหานคร</span></h1><div class="sheet"><p id="t1"></p><div class="row" id="sws"></div><button class="go" id="start"></button><div class="row"><button class="lk" id="lang"></button><button class="lk gq"></button><button class="lk" id="reset"></button></div></div></div>
+<div id="cine" hidden><p><span id="c1"></span><small id="c2"></small></p></div>
 <div class="scr" id="pause" hidden><div class="sheet"><h2 id="p1"></h2><p id="p2"></p><button class="go" id="res"></button><div class="row"><button class="lk" id="endb"></button><button class="lk gq"></button></div><p class="cr">Sky, asphalt: Poly Haven (CC0). Tree foliage: Babylon.js Assets (CC BY 4.0, modified). Base body: X Bot, Mixamo, reworked.</p></div></div>
 <div class="scr" id="end" hidden><div class="sheet"><h2 id="e1"></h2><p id="e2"></p><dl id="e3"></dl><div id="shop"></div><button class="go" id="next"></button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="engine.js"></script>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body></html>

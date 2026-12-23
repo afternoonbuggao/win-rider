@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Win Rider Bangkok</title>
+<meta name="claude:search" content="A realistic 3D motorbike taxi simulator set in Bangkok. You ride a scooter in an orange win vest, pick up passengers, follow the route line past shophouses, a golden temple and the Skytrain, weave through taxis and tuk-tuks and earn fares before the shift ends. Photographic sky and road textures, afternoon to neon night, rain, bike upgrades and dark instrument-style controls. Thai and English. Also known as a passenger transport or taxi driving game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--g:#d9bd86;--iv:#f4f0e7;--bk:#0e0f12;--mu:#b3afa6;--rd:#ff5a4d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bk);color:var(--iv);font:400 16px/1.45 Prompt,"Noto Sans Thai",Thonburi,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#0007 100%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl"></canvas><div id="vig"></div>
+
+<style>
+#load{position:fixed;inset:0;background:var(--bk);display:grid;place-content:center;gap:18px;text-align:center;z-index:9;transition:opacity .6s;padding:20px}
+#load b{font-weight:300;font-size:34px;line-height:1.1}#load i{display:block;width:220px;height:2px;background:#ffffff22;margin:auto}#load i s{display:block;height:100%;width:0;background:var(--g)}
+</style>
+<div id="load"><b>Win Rider Bangkok</b><i><s id="lb"></s></i><span id="lm">กำลังโหลดเมือง</span></div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+.pan{background:linear-gradient(#17181cd9,#0c0d10d9);border:1px solid #d9bd8640;border-radius:16px;padding:9px 14px}
+#top{position:absolute;left:12px;top:12px;width:calc(100% - 144px);max-width:330px;display:grid;gap:8px}
+#cash{display:flex;align-items:baseline;gap:7px}#cash b{font-weight:500;font-size:25px;line-height:1.1;color:var(--g)}#cash span{font-size:13px;color:var(--mu)}#cash #clock{margin-left:auto;color:var(--iv);font-size:15px;font-variant-numeric:tabular-nums}
+.bar{height:3px;border-radius:3px;background:#ffffff24;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--g)}
+#cash+.bar{margin-top:7px}
+#job{pointer-events:auto;text-align:left;width:100%;display:block}#job strong{display:block;font-weight:500;font-size:16px;line-height:1.25}#job small{display:block;font-size:13px;color:var(--mu)}
+.two{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;font-size:13px;margin-top:5px}
+#say{justify-self:start;background:var(--iv);color:#17171a;border-radius:16px 16px 16px 4px;padding:8px 14px;font-size:15px}
+#right{position:absolute;right:12px;top:12px;width:112px;display:grid;gap:8px;justify-items:end}
+#map{width:112px;height:112px;border-radius:50%;border:1px solid #d9bd8680;box-shadow:0 0 0 4px #0c0d10cc}
+#right div{display:flex;gap:8px;pointer-events:auto}.ic{width:44px;height:44px;border-radius:50%;background:linear-gradient(#1b1c21e0,#0c0d10e0);border:1px solid #d9bd8640;display:grid;place-items:center}.ic svg{width:19px;height:19px}
+#nav{position:absolute;left:50%;top:max(304px,39%);transform:translateX(-50%);display:flex;align-items:center;gap:9px;font-weight:500;font-size:18px;white-space:nowrap;padding:5px 16px 5px 10px;border-radius:30px;background:#0c0d10c4}#nav svg{width:24px;height:24px;color:var(--g)}
+#toast{position:absolute;left:50%;top:max(264px,30%);transform:translate(-50%,-50%);width:max-content;max-width:88%;text-align:center;font-weight:500;font-size:21px;line-height:1.25;border-radius:18px;padding:10px 22px;background:#0c0d10e6;border:1px solid var(--g)}#toast.bad{border-color:var(--rd)}#toast small{display:block;font-size:14px;font-weight:400;color:var(--mu)}
+#pin{position:absolute;left:0;top:0;text-align:center;font-size:13px;line-height:1.2;padding:4px 11px 5px;border-radius:12px;background:#0c0d10c9;border:1px solid var(--g);white-space:nowrap}#pin::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:26px;background:var(--g)}#pin b{font-weight:500;display:block;font-size:14px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+/* controls: machined metal, one gold hairline */
+#ctl{position:absolute;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));height:112px}
+#ctl>*{position:absolute;pointer-events:auto;touch-action:none}
+#st{left:0;bottom:4px;width:156px;height:78px;border-radius:39px;background:linear-gradient(#08090b,#1e2025 60%,#2b2e34);border:1px solid #d9bd8666;box-shadow:inset 0 3px 9px #000,0 8px 22px #0009}
+#st svg{position:absolute;top:28px;width:20px;height:20px;color:#d9bd86aa}#st svg:nth-of-type(1){left:13px}#st svg:nth-of-type(2){right:13px}
+#kn{position:absolute;left:44px;top:4px;width:68px;height:68px;border-radius:50%;background:conic-gradient(from 20deg,#53575f,#a4a9b1,#4a4e55,#8d929a,#3d4147,#a4a9b1,#53575f);box-shadow:0 5px 12px #000c,inset 0 0 0 1px #ffffff40}
+#kn::before{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 38% 28%,#3f434a,#17181c 72%);box-shadow:inset 0 1px 1px #ffffff38}#kn::after{content:"";position:absolute;left:33px;top:13px;width:2px;height:15px;border-radius:2px;background:var(--g)}
+.dl{border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:500;background:conic-gradient(from 210deg,#3c4047,#9ba0a8 12%,#3b3f45 30%,#767b83 48%,#33363c 66%,#9ba0a8 84%,#3c4047);box-shadow:0 8px 22px #0009,inset 0 0 0 1px #ffffff2e}
+.dl::before{content:"";position:absolute;inset:4px;border-radius:50%;background:conic-gradient(from 225deg,var(--ac) calc(var(--p,0)*270deg),#ffffff1c 0 270deg,#0000 0)}
+.dl::after{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 36% 24%,#454950,#1b1c21 55%,#0d0e10);box-shadow:inset 0 1px 1px #ffffff40,inset 0 -6px 12px #0009}
+.dl span{position:relative;z-index:1;display:grid;justify-items:center;gap:1px;pointer-events:none}.dl svg{width:24px;height:24px}.dl.on::after{background:radial-gradient(circle at 50% 60%,#33363c,#0b0c0e);box-shadow:inset 0 5px 12px #000}
+#bg{right:0;bottom:0;width:106px;height:106px;--ac:var(--g)}#bg svg{width:30px;height:30px;color:var(--g)}
+#bb{right:113px;bottom:0;width:78px;height:78px;--ac:var(--rd)}#bb svg{color:var(--rd)}
+#bh{right:26px;bottom:117px;width:54px;height:54px;--ac:var(--g)}#bh::after{inset:6px}#bh svg{width:21px;height:21px}
+#dial{position:absolute;left:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 92px);width:112px;height:112px}
+@media(max-width:374px){#st{width:136px}#kn{left:34px}#bb{width:68px;height:68px;right:108px}}
+@media(max-height:560px){#toast{top:110px}#nav{top:150px}#dial{left:180px;bottom:12px}}
+</style>
+<div id="hud" hidden><div id="flash"></div>
+ <div id="pin"><b id="pn"></b><span id="pd"></span></div>
+ <div id="top"><div class="pan"><div id="cash"><b id="mon"></b><span id="goal"></span><span id="clock"></span></div><div class="bar"><i id="gb"></i></div></div>
+ <button id="job" class="pan"><strong id="j1"></strong><small id="j2"></small><div class="two" id="jb"><span id="lt"></span><div class="bar"><i id="tb"></i></div><span id="lc"></span><div class="bar"><i id="cb" style="background:var(--iv)"></i></div></div></button><div id="say" hidden></div></div>
+ <div id="right"><canvas id="map" width="224" height="224"></canvas><div><button class="ic" id="snd" aria-label="เสียง"></button><button class="ic" id="pau" aria-label="หยุดพัก"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
+ <div id="nav"><svg viewBox="0 0 24 24" id="na" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg><span id="nt"></span></div>
+ <div id="toast" hidden></div>
+ <canvas id="dial" width="224" height="224"></canvas>
+ <div id="ctl"><div id="st" role="slider" aria-label="บังคับเลี้ยว" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg><div id="kn"></div></div>
+ <button class="dl" id="bh" aria-label="แตร"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h4l8 4V6l-8 4zM19 9.500a4 4 0 010 5"/></svg></span></button>
+ <button class="dl" id="bb"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="6"/><path d="M4.500 5.500a10 10 0 000 13M19.500 5.500a10 10 0 010 13" stroke-linecap="round"/></svg><em id="lbk" style="font-style:normal"></em></span></button>
+ <button class="dl" id="bg"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg><em id="lg" style="font-style:normal"></em></span></button></div>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow-y:auto;touch-action:pan-y;background:linear-gradient(#0000 30%,#0c0d10b0 62%,#0c0d10f2)}
+#title{background:linear-gradient(#0c0d10a8,#0000 26%,#0000 42%,#0c0d10d0 68%,#0c0d10f5)}
+#title h1{position:absolute;top:max(6vh,28px);left:24px;right:24px;margin:0;font-weight:300;font-size:clamp(40px,11.5vw,76px);line-height:1.02;text-align:center}#title h1 span{display:block;font-size:.4em;line-height:1.6;color:var(--g);font-weight:400}
+.sheet{width:100%;max-width:520px;padding:18px 22px max(22px,env(safe-area-inset-bottom));display:grid;gap:13px}.sheet h2{margin:0;font-size:32px;line-height:1.15;font-weight:400}.sheet p{margin:0;color:#ddd8cd}
+.go{min-height:58px;border-radius:29px;font-weight:500;font-size:20px;color:#1a150b;background:linear-gradient(#f0dbab,#cfae70 55%,#b8955a);box-shadow:inset 0 1px 0 #fff9,0 8px 26px #0008}.go:active{filter:brightness(.9)}
+.row{display:flex;gap:11px;align-items:center;flex-wrap:wrap}.sw{width:44px;height:44px;border-radius:50%;border:3px solid #0c0d10;box-shadow:0 0 0 1px #ffffff40,inset 0 8px 10px #ffffff30}.sw.on{box-shadow:0 0 0 2px var(--g),inset 0 8px 10px #ffffff30}
+.lk{border:1px solid #d9bd8655;border-radius:22px;min-height:44px;padding:0 17px;font-size:15px}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px}dt{color:var(--mu)}dd{margin:0;text-align:right}dl .sum{color:var(--g);font-weight:500;font-size:20px;border-top:1px solid #d9bd8655;padding-top:7px;margin-top:5px}
+#shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#shop button{border:1px solid #d9bd8666;border-radius:14px;padding:9px 13px;text-align:left;min-height:64px;line-height:1.3;background:#15161acc}#shop b{display:block;font-weight:500}#shop small{font-size:14px;color:var(--g)}#shop button:disabled{border-color:#ffffff1f;color:#aaa69d;cursor:default}#shop button:disabled small{color:#99958d}
+.cr{font-size:13px;color:#a8a49b!important}
+</style>
+<div class="scr" id="title" hidden><h1>Win Rider<span>วินมอเตอร์ไซค์ กรุงเทพ</span></h1><div class="sheet"><p id="t1"></p><div class="row" id="sws"></div><button class="go" id="start"></button><div class="row"><button class="lk" id="lang"></button><button class="lk gq"></button><button class="lk" id="reset"></button></div></div></div>
+<div class="scr" id="pause" hidden><div class="sheet"><h2 id="p1"></h2><p id="p2"></p><button class="go" id="res"></button><div class="row"><button class="lk" id="endb"></button><button class="lk gq"></button></div><p class="cr">Sky, asphalt: Poly Haven (CC0). Tree foliage: Babylon.js Assets (CC BY 4.0, modified). Base body: X Bot, Mixamo, reworked.</p></div></div>
+<div class="scr" id="end" hidden><div class="sheet"><h2 id="e1"></h2><p id="e2"></p><dl id="e3"></dl><div id="shop"></div><button class="go" id="next"></button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body></html>
